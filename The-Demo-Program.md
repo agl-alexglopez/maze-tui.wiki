@@ -1,5 +1,3 @@
-# Demo
-
 If you would like to see some cool mazes right away, run the demo I have included. It runs infinite random permutations of maze builder and solver animations so you can see a wide range of what the project has to offer. Stop the loop at any time with `CTRL<C>`.
 
 ```zsh
