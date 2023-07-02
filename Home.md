@@ -5,3 +5,5 @@ Currently, this project contains the following programs with corresponding wiki 
 - `run_maze`- This program provides fine-grained controls over maze building and solving algorithms. Every detail of generating and solving mazes can be controlled to provide whatever visual you find most appealing or interesting.
 - `measure`- This program allows you to visualize characteristics of different mazes such as distance distributions or run length bias.
 - `demo`- This program showcases infinite random permutations of maze building, solving, and measuring in quick succession.
+
+In this wiki you will also find a dedicated page to each maze generating algorithm with a corresponding animation illustration.
