@@ -51,26 +51,6 @@ cargo run --release --bin measure -- -c 111 -p distance -ba 5 -pa 5
 cargo run --release --bin measure -- -h
 ```
 
-### Distance
-
-This is a basic concept that can reveal great details about mazes that are hard for use to notice just by looking them over. Starting from the center, every cell is simple coded with an intensity corresponding to the distance from the center. Lighter colors mean a path cell is closer to the center while darker colors are further from the center. You can choose to view the image as a static complete image all at once or animate the coloring process. I randomize the color you may see between red, green, and blue. There is no deeper significance to the color channel choice.
-
-![measure-distance-static](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/measure-distance-static.png)
-
-The animated version is basically a visual representation of a breadth first search with coloring parameters added in.
-
-![measure-distance-animated](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/measure-distance-animated.gif)
-
-### Run Length
-
-This measurement will tell you the bias for straight passages that a maze has. Relative to the center of the maze you will see the bias for straight passages illustrated with a color heat map. For example, compare the tendency for long passages in a algorithm like the recursive backtracker when compared to the short dead ends in one like prim.
-
-![measure-runs-static](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/measure-runs-static.png)
-
-The animated version illustrates the process of finding the runs from a breadth first search perspective.
-
-![measure-runs-animated](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/measure-runs-animated.gif)
-
 ## Settings Detailed
 
 ### Painter
