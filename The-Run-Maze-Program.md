@@ -70,7 +70,7 @@ cargo run --release --bin run_maze -- -h
 
 ### Row and Column
 
-[[https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/dimension-showcase.png|alt=dimensions]]
+![dimensions](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/dimension-showcase.png)
 
 The `-r` and `-c` flags let you set the dimensions of the maze. Note that my programs enforce that rows and columns must be odd, and it will enforce this by incrementing an even value, but this does not affect your usage of the program. As the image above demonstrates, zooming out with `<CTRL-(-)>`, or `CTRL-(+)` allows you to test huge mazes. Note that performance will decrease with size and WSL2 on Windows seems to struggle the most, while MacOS runs quite smoothly regardless of size. Try the `-d contrast` option as pictured if performance is an issue. This options seems to provide smooth performance on all tested platforms.
 
@@ -80,7 +80,7 @@ The `-b` flag allows you to specify the algorithm that builds the maze. Maze gen
 
 ### Modification Flag
 
-![modification-demo](/images/modification-demo.png)
+![modification-demo](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/modification-demo.png)
 
 The `-m` flag places user designated paths in a maze. Most algorithms in the maze generator produce *perfect* mazes. This means that there is a unique path between any two points in the maze, there are no loops, and all locations in the maze are reachable. We can completely ruin this concept by cutting a path through the maze, destroying all walls that lie in the path of our modification. This can create chaotic paths and overlaps between threads.
 
@@ -92,19 +92,19 @@ The `-s` flag allows you to select the maze solver algorithm. The purpose of thi
 
 An important detail for the solvers is that you can trace the exact path of every thread due to my use of colors. Each thread has a unique color. When a thread walks along a maze path it will leave its color mark behind. If another thread crosses the same path, it will leave its color as well. This creates mixed colors that help you identify exactly where threads have gone in the maze. For depth first searches, I only have the threads paint the path they are currently on, not every square they have visited. This makes it easier to distinguish this algorithm from a breadth first search that paints every seen maze square. If you are looking at static images, not the live animations, the solution you are seeing is a freeze frame of all the threads at the time the game is over: depth first search shows the current position of each thread and the path it took from the start to get there, and breadth first search shows every square visited by all threads at the time a game finishes. Finally, there is `floodfs` solver that is the exact same as a normal depth first search. However, I leave all squares visited by each depth first search colored. This creates a very colorful depth first flooding of the map as threads explore in their respective biased directions. These solvers and their colors create interesting results for the games they play.
 
-![games-showcase](/images/games-showcase.png)
+![games-showcase](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/games-showcase.png)
 
 The `hunt` game randomly places a start and a finish then sets the threads loose to see who finds it first.
 
-![hunt-demo](/images/hunt-demo.gif)
+![hunt-demo](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/hunt-demo.gif)
 
 The `gather` game forces every thread to find a finish square and will not stop until each has found their own. This is a colorful game to watch with a breadth first search solving algorithm.
 
-![gather-demo](/images/gather-demo.gif)
+![gather-demo](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/gather-demo.gif)
 
 The `corners` game places each thread in a corner of the maze and they all race to the center to get the finish square. This is a good test to make sure the mazes that the builder algorithms produce are perfect, especially when run with a breadth first search.
 
-![corners-demo](/images/corners-demo.gif)
+![corners-demo](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/corners-demo.gif)
 
 ### Draw Flag
 
