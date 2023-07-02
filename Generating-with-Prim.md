@@ -1,5 +1,3 @@
-# Prim
-
 ![prim-loop](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/prim-loop.gif)
 
 There are many versions of Prim's algorithm: simplified, true, and truest are three that I am aware of. I went with true Prim's algorithm and here is how it works.
