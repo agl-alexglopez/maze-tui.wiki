@@ -86,7 +86,7 @@ The `-m` flag places user designated paths in a maze. Most algorithms in the maz
 
 ### Solver Flag
 
-![rdfs-solver-demo](/images/rdfs-solver-demo.png)
+![rdfs-solver-demo](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/rdfs-solver-demo.png)
 
 The `-s` flag allows you to select the maze solver algorithm. The purpose of this repository is to explore how multithreading can apply to maze algorithms. So far, I have only implemented maze solvers that are multithreading, but I am looking forward to multithreading the maze generation algorithms that would support it. The options are simple for now with breadth and depth first search. However, randomized depth first search can provide interesting results on some maps, like the arena pictured above. As a bonus, breadth first search provides the shortest path for the winning thread, as highlighted in the title image in this repository, when threads are searching for one finish.
 
