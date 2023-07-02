@@ -1,5 +1,3 @@
-# Run Maze
-
 The program `run_maze` is intended to handle many combinations of user specified settings in any order so that you can control exactly the maze that you see built and solved. Here are the flags and arguments provided by the program.
 
 ```zsh
