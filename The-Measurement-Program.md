@@ -97,4 +97,4 @@ The `-d` flag determines the lines used to draw the maze. The walls are an inter
 
 ### Animation Flags
 
-The `-ba` flag indicates the speed of the builder animation on a scale from 1-7. The `-sa` flag does the same for the solver animation. This allows you to decide how fast the build or solve process should run. Faster speeds are needed if you zoom out to draw very large mazes.
+The `-ba` flag indicates the speed of the builder animation on a scale from 1-7. The `-pa` flag does the same for the painter animation. This allows you to decide how fast the build or paint process should run. Faster speeds are needed if you zoom out to draw very large mazes.
