@@ -145,4 +145,46 @@ I thought this color style would be more compatible with various terminals but w
 
 ## Backtracking
 
-todo!
+Finally, the last use of bits that I think is interesting is one utilized by backtracking builder algorithms such as randomized depth first search and Wilson's algorithm.
+
+If a builder is progressing through its algorithm, but needs the ability to backtrack when it has terminated a branch of its exploration, we only need three bits. These three bits will be able to communicate the following about a square.
+
+- I came from the North.
+- I came from the East.
+- I came from the South.
+- I came from the West.
+
+A builder algorithm can then use this instruction to return to the necessary square to continue backtracking. Here is the table we use to achieve this.
+
+```rust
+pub const FROM_NORTH: BacktrackMarker = 0b0001_0000;
+pub const FROM_EAST: BacktrackMarker = 0b0010_0000;
+pub const FROM_SOUTH: BacktrackMarker = 0b0011_0000;
+pub const FROM_WEST: BacktrackMarker = 0b0100_0000;
+pub static BACKTRACKING_SYMBOLS: [&str; 5] = [
+    " ",                                 // I came from the orgin.
+    "\x1b[38;5;15m\x1b[48;5;1m↑\x1b[0m", // I came from the north.
+    "\x1b[38;5;15m\x1b[48;5;2m→\x1b[0m", // I came from the east.
+    "\x1b[38;5;15m\x1b[48;5;3m↓\x1b[0m", // I came from the south.
+    "\x1b[38;5;15m\x1b[48;5;4m←\x1b[0m", // I came from the west.
+];
+pub const BACKTRACKING_POINTS: [maze::Point; 5] = [
+    maze::Point { row: 0, col: 0 },  // I came from the origin.
+    maze::Point { row: -2, col: 0 }, // I came from the north.
+    maze::Point { row: 0, col: 2 },  // I came from the east.
+    maze::Point { row: 2, col: 0 },  // I came from the south.
+    maze::Point { row: 0, col: -2 }, // I came from the west.
+];
+```
+
+Having the `Point` type use signed integers, allows me to invariantly add two fields of a backtracking point to the current point without worrying about cases or directions.
+
+```rust
+let next = maze::Point {row: cur.row + p.row, col: cur.col + p.col};
+```
+
+This pattern is used throughout the repository. Then, in addition to backtracking logically, we can visualize the exact marks a backtracking builder is using. Here is the randomized depth first search leaving color coded arrows behind as it builds.
+
+![rdfs-loop](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/rdfs-loop.gif)
+
+There are a few more uses of the bits that pop up, but those can be seen in the source code directly.
