@@ -1,0 +1,4 @@
+# Obsidian should not be imposed on other systems.
+.obsidian/
+.trash/
+.obsidian.vimrc
