@@ -4,3 +4,12 @@ When I started this project I was most interested in multithreading the maze sol
 - **Unique maze generation animations.** When these algorithms are visualized and animated they should create visuals that are distinct from other generation algorithms. This means that the selection of generators should be broad and have good variety in their implementation details.
 - **Waste less space.** I try my best to use the least amount of space possible, relying on what the maze already provides. Threads already are expensive in terms of space and any data structures they maintain. This means that bit manipulations and encodings are essential to this implementation. Whenever possible we should use the maze itself to store the information we need. I know there is some room for improvement here in many of my generators such as Kruskal's and Prim's. However, I think I have sufficiently met this goal in the recursive depth first search generator and both variations on Wilson's algorithm. Both of these only require O(1) auxiliary space to run.
 - **Modular design.** I have seperated out all building, solving, and measuring algorithms into their own modules through Rust's workspace design. This makes it easy to add to or adjust any component of the project. If you are aware of a great maze generation algorithm that is sufficiently different in design or implementation from the ones in this repository, please consider contributing!
+
+## Design Pattern
+
+To implement this maze program I have iterated through a few designs and landed on one that I think works well for the project. There were also some extra considerations to the design as this was my first time writing a full program in Rust. I began this project in C++, where an object oriented design was a decent fit. While the program was small a single Maze class was sufficient. Packing the building and solving logic into a single class worked but made the code hard to read and edit as the project grew. I switched a multi-class design, the maze, the builders, and the solvers. However, the class design and choices of decomposition vs inheretance became difficult. So, I landed on a modified visitor pattern. This is compatible with both C++ and Rust.
+
+At a high level, here is the flow of data for this program.
+
+![maze-data-flow](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/maze-data-flow.png)
+
