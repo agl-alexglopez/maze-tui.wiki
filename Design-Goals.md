@@ -13,5 +13,7 @@ At a high level, here is the flow of data for this program.
 
 ![maze-data-flow](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/maze-data-flow.png)
 
-The goal of this design is to make the maze a simple, helpful object that has no complex functionality. It can provide read only data and some essential read only methods, but that is it. Read more about the Maze object in the maze section of the wiki!
+The goal of this design is to make the maze a simple, helpful object that has no complex functionality. It can provide read only data and some essential read only methods, but that is it. Then it is passed to the builder and then the solver functions who are can extend any functionality that they need to modify the maze. Any additional data, functions, and types can be implemented by the external modules rather than the maze itself. The maze module should rarely, if ever, change.
+
+Read more about the Maze object in the maze section of the wiki!
 
