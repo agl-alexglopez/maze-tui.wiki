@@ -1,1 +1,148 @@
-Work in progress, check back soon.
+Designing the structure and data of the maze was one of the more enjoyable parts of this project. From the beginning, I decided the maze would be made up of the smallest data necessary to achieve my design. I enjoy bit manipulations and found that everything needed for the design could be fit into an unsigned 16 bit integer. Here is how the bits are allotted.
+
+```rust
+// When a builder uses the bits, here is what is available.
+//
+// wall structure----------------------||||
+// ------------------------------------||||
+// 0 backtrack marker bit------------| ||||
+// 1 backtrack marker bit ----------|| ||||
+// 2 backtrack marker bit----------||| ||||
+// 3 unused-----------------------|||| ||||
+// -------------------------------|||| ||||
+// 0 unused bit-----------------| |||| ||||
+// 1 unused bit----------------|| |||| ||||
+// 2 unused bit---------------||| |||| ||||
+// 3 unused bit--------------|||| |||| ||||
+// --------------------------|||| |||| ||||
+// maze build bit----------| |||| |||| ||||
+// maze paths bit---------|| |||| |||| ||||
+// maze start bit--------||| |||| |||| ||||
+// maze goals bit-------|||| |||| |||| ||||
+//                    0b0000 0000 0000 0000
+//
+// The builder must zero out any used middle 8 bits when done.
+// The solver can then use those bits if they wish.
+//
+// wall structure----------------------||||
+// ------------------------------------||||
+// 0 thread paint--------------------| ||||
+// 1 thread paint-------------------|| ||||
+// 2 thread paint------------------||| ||||
+// 3 thread paint-----------------|||| ||||
+// -------------------------------|||| ||||
+// 0 thread cache---------------| |||| ||||
+// 1 thread cache--------------|| |||| ||||
+// 2 thread cache-------------||| |||| ||||
+// 3 thread cache------------|||| |||| ||||
+// --------------------------|||| |||| ||||
+// maze build bit----------| |||| |||| ||||
+// maze paths bit---------|| |||| |||| ||||
+// maze start bit--------||| |||| |||| ||||
+// maze goals bit-------|||| |||| |||| ||||
+//                    0b0000 0000 0000 0000
+pub type Square = u16;
+```
+
+There is much happening in these bits, so let's break down the important allotments.
+
+## Walls
+
+Thinking of a good scheme for the walls was a great challenge. By serendipity, however, there is a great scheme for building walls to a maze that only needs four bits thanks to Unicode Box Drawing characters. These are usually used to create nice boxes around text and tables in command line applications, but they are **perfect** for building beautiful lines for walls in a maze.  
+
+The approach I took to building maze walls is as follows.
+
+- Mark whether a cell is a path or a wall with a single bit.
+- If it is a wall the least significant 4 bits will tell you how the wall is built.
+- A wall is built by recording where other walls are in relation to it.
+	- In other words, a wall cell might record the following: "I am a wall cell and I am connected to a wall to my North and East."
+	- Because we have four bits available, there are 16 possible configurations and each bit is responsible for turning on if there is another wall in that cardinal direction or off if there is no wall.
+- With this method, every wall records how it fits into the larger puzzle of connected wall cells.
+
+With the data recorded for how each wall cell connects to others we have the instructions we need to draw the cell. It turns out that there are 16 unique Unicode Box Drawing characters that perfectly describe every possible wall configuration that can occur in a maze. All we need to do is make a table of size 16 that stores all of the possible wall configurations. Here is that table.
+
+```rust
+pub const NORTH_WALL: WallLine = 0b0001;
+pub const EAST_WALL: WallLine = 0b0010;
+pub const SOUTH_WALL: WallLine = 0b0100;
+pub const WEST_WALL: WallLine = 0b1000;
+pub static WALL_STYLES: [[&str; 16]; 6] = [
+    // 0bWestSouthEastNorth. Note: 0b0000 is a floating wall with no walls around.
+    // Then, count from 0 (0b0000) to 15 (0b1111) in binary to form different wall shapes.
+    [
+        // sharp
+        "■", "╵", "╶", "└", "╷", "│", "┌", "├", "╴", "┘", "─", "┴", "┐", "┤", "┬", "┼",
+    ],
+    [
+        // rounded
+        "●", "╵", "╶", "╰", "╷", "│", "╭", "├", "╴", "╯", "─", "┴", "╮", "┤", "┬", "┼",
+    ],
+    [
+        // doubles
+        "◫", "║", "═", "╚", "║", "║", "╔", "╠", "═", "╝", "═", "╩", "╗", "╣", "╦", "╬",
+    ],
+    [
+        // bold
+        "■", "╹", "╺", "┗", "╻", "┃", "┏", "┣", "╸", "┛", "━", "┻", "┓", "┫", "┳", "╋",
+    ],
+    [
+        // contrast
+        "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█",
+    ],
+    [
+        // spikes
+        "✸", "╀", "┾", "╊", "╁", "╂", "╆", "╊", "┽", "╃", "┿", "╇", "╅", "╉", "╈", "╋",
+    ],
+];
+```
+
+As you can see from the sharp, rounded, and bold wall designs, those arrays store the most detailed walls. There is a unique and exact wall shape to describe exactly how a wall should connect to other walls. The other styles are thrown in because they also look great even if they do not have as much detail as the original box drawing unicode characters. On terminals that appropriately render unicode box drawing characters, we can then get these beautifully connected mazes.
+
+![unicode-walls](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/unicode-walls.png)
+
+## Paint
+
+Another notable use of bits is how we visualize the multithreaded solvers in real time. A similar design principle to the walls is at play. We choose 4 bits available to us in order to communicate some visual information about a square. In this case, we are recording which solvers have passed a square. Because we animate the solvers in real time if needed, I figured the maze already had all the storage we needed and there was no need to create complicated thread-safe data structures to try to animate thread interactions. Here are the basic principles.
+
+- Each of the 4 solver threads is given a color.
+- This color is left as a stamp on any square the solver passes in the form of turning on one of 4 bits.
+- If another solver passes the same square, it will also turn on a bit.
+- These colors mix to form somewhat logical colors that clearly indicate exactly where threads have travelled on the maze.
+
+We will similarly set up a precomputed table of all 16 colors that can be produced. Then, if we see that a square is a path, we will use the value created by the four bits to index into the table. This is the same method we used for wall drawing, now it is just for thread colors on paths.
+
+```rust
+// Threads Overlaps. The zero thread is the zero index bit with a value of 1.
+pub static THREAD_COLORS: [&str; 16] = [
+    ANSI_NO_SOLUTION, // 0b0000
+    ANSI_RED,         // 0b0001
+    ANSI_GRN,         // 0b0010
+    ANSI_YEL,         // 0b0011
+    ANSI_BLU,         // 0b0100
+    ANSI_MAG,         // 0b0101
+    ANSI_CYN,         // 0b0110
+    ANSI_RED_GRN_BLU, // 0b0111
+    ANSI_PRP,         // 0b1000
+    ANSI_PRP_RED,     // 0b1001
+    ANSI_GRN_PRP,     // 0b1010
+    ANSI_RED_GRN_PRP, // 0b1011
+    ANSI_DRK_BLU_MAG, // 0b1100
+    ANSI_RED_BLU_PRP, // 0b1101
+    ANSI_GRN_BLU_PRP, // 0b1110
+    ANSI_WIT,         // 0b1111
+];
+```
+
+These colors are simply an ansi escape sequence of an 8-bit color value. We use the box drawing full block character to render the color.
+
+```rust
+pub const ANSI_RED: &str = "\x1b[38;5;1m█\x1b[0m";
+```
+
+I thought this color style would be more compatible with various terminals but will probably change it to full 24-bit color codes for better mixing of thread colors. However, for now the colors mix fine. This then produces images that make it easy to see where threads have gone. Or, if you animate the maze solvers, you will see in real time where every solver travels.
+
+![solver-loop](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/solver-loop.gif)
+
+## Backtracking
+
+todo!
