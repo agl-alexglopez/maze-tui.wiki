@@ -1,4 +1,4 @@
-The program `run_maze` is intended to handle many combinations of user specified settings in any order so that you can control exactly the maze that you see built and solved. Here are the flags and arguments provided by the program.
+This program remains solely for rapid prototyping of new visualization ideas and design decisions. It completely clears the command line and outputs directly to stdout. Please don't use it if that would upset you. Use the TUI program instead! The program `run_maze` is intended to handle many combinations of user specified settings in any order so that you can control exactly the maze that you see built and solved. Here are the flags and arguments provided by the program.
 
 ```zsh
 $ cd maze_progs/
