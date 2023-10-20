@@ -44,6 +44,8 @@ Designing the structure and data of the maze was one of the more enjoyable parts
 pub type Square = u16;
 ```
 
+We then place these `Square`'s in a flat `Vec<Square>`, using row by column multiplication to get to a square we want: `maze[row * row_width + col]`.
+
 There is much happening in these bits, so let's break down the important allotments.
 
 ## Walls
@@ -66,33 +68,24 @@ pub const NORTH_WALL: WallLine = 0b0001;
 pub const EAST_WALL: WallLine = 0b0010;
 pub const SOUTH_WALL: WallLine = 0b0100;
 pub const WEST_WALL: WallLine = 0b1000;
-pub static WALL_STYLES: [[&str; 16]; 6] = [
+// Walls are constructed in terms of other walls they need to connect to. For example, read
+// 0b0011 as, "this is a wall square that must connect to other walls to the East and North."
+const WALL_ROW: usize = 16;
+pub static WALL_STYLES: [&str; 96] = [
     // 0bWestSouthEastNorth. Note: 0b0000 is a floating wall with no walls around.
     // Then, count from 0 (0b0000) to 15 (0b1111) in binary to form different wall shapes.
-    [
-        // sharp
-        "■", "╵", "╶", "└", "╷", "│", "┌", "├", "╴", "┘", "─", "┴", "┐", "┤", "┬", "┼",
-    ],
-    [
-        // rounded
-        "●", "╵", "╶", "╰", "╷", "│", "╭", "├", "╴", "╯", "─", "┴", "╮", "┤", "┬", "┼",
-    ],
-    [
-        // doubles
-        "◫", "║", "═", "╚", "║", "║", "╔", "╠", "═", "╝", "═", "╩", "╗", "╣", "╦", "╬",
-    ],
-    [
-        // bold
-        "■", "╹", "╺", "┗", "╻", "┃", "┏", "┣", "╸", "┛", "━", "┻", "┓", "┫", "┳", "╋",
-    ],
-    [
-        // contrast
-        "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█",
-    ],
-    [
-        // spikes
-        "✸", "╀", "┾", "╊", "╁", "╂", "╆", "╊", "┽", "╃", "┿", "╇", "╅", "╉", "╈", "╋",
-    ],
+    // sharp
+    "■", "╵", "╶", "└", "╷", "│", "┌", "├", "╴", "┘", "─", "┴", "┐", "┤", "┬", "┼",
+    // rounded
+    "●", "╵", "╶", "╰", "╷", "│", "╭", "├", "╴", "╯", "─", "┴", "╮", "┤", "┬", "┼",
+    // doubles
+    "◫", "║", "═", "╚", "║", "║", "╔", "╠", "═", "╝", "═", "╩", "╗", "╣", "╦", "╬",
+    // bold
+    "■", "╹", "╺", "┗", "╻", "┃", "┏", "┣", "╸", "┛", "━", "┻", "┓", "┫", "┳", "╋",
+    // contrast
+    "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█",
+    // spikes
+    "✸", "╀", "┾", "╊", "╁", "╂", "╆", "╊", "┽", "╃", "┿", "╇", "╅", "╉", "╈", "╋",
 ];
 ```
 
@@ -109,37 +102,97 @@ Another notable use of bits is how we visualize the multithreaded solvers in rea
 - If another solver passes the same square, it will also turn on a bit.
 - These colors mix to form somewhat logical colors that clearly indicate exactly where threads have travelled on the maze.
 
-We will similarly set up a precomputed table of all 16 colors that can be produced. Then, if we see that a square is a path, we will use the value created by the four bits to index into the table. This is the same method we used for wall drawing, now it is just for thread colors on paths.
+We will similarly set up a precomputed table of all 16 colors that can be produced. Then, if we see that a square is a path, we will use the value created by the four bits to index into the table. This is the same method we used for wall drawing, now it is just for thread colors on paths. I experimented with some differnet block styles based on traffic of the threads so these structs have an options to specify the block character we should use. I went back to a standard full block but there were some interesting ideas with changing the thickness of the block based on how many threads passed a square. In practice it did not look great however.
 
 ```rust
 // Threads Overlaps. The zero thread is the zero index bit with a value of 1.
-pub static THREAD_COLORS: [&str; 16] = [
-    ANSI_NO_SOLUTION, // 0b0000
-    ANSI_RED,         // 0b0001
-    ANSI_GRN,         // 0b0010
-    ANSI_YEL,         // 0b0011
-    ANSI_BLU,         // 0b0100
-    ANSI_MAG,         // 0b0101
-    ANSI_CYN,         // 0b0110
-    ANSI_RED_GRN_BLU, // 0b0111
-    ANSI_PRP,         // 0b1000
-    ANSI_PRP_RED,     // 0b1001
-    ANSI_GRN_PRP,     // 0b1010
-    ANSI_RED_GRN_PRP, // 0b1011
-    ANSI_DRK_BLU_MAG, // 0b1100
-    ANSI_RED_BLU_PRP, // 0b1101
-    ANSI_GRN_BLU_PRP, // 0b1110
-    ANSI_WIT,         // 0b1111
+// Each of the four threads has a one bit that represents them. When they
+// overlap during a solution their bits mix to form interesting colors.
+pub static THREAD_COLORS: [ThreadColor; 16] = [
+    // 0b0000
+    ThreadColor {
+        block: ' ',
+        ansi: 0,
+    },
+    // 0b0001
+    ThreadColor {
+        block: BLOCK,
+        ansi: ANSI_RED,
+    },
+    // 0b0010
+    ThreadColor {
+        block: BLOCK,
+        ansi: ANSI_GRN,
+    },
+    // 0b0011
+    ThreadColor {
+        block: BLOCK,
+        ansi: 3,
+    },
+    // 0b0100
+    ThreadColor {
+        block: BLOCK,
+        ansi: ANSI_BLU,
+    },
+    // 0b0101
+    ThreadColor {
+        block: BLOCK,
+        ansi: 201,
+    },
+    // 0b0110
+    ThreadColor {
+        block: BLOCK,
+        ansi: ANSI_CYN,
+    },
+    // 0b0111
+    ThreadColor {
+        block: BLOCK,
+        ansi: 121,
+    },
+    // 0b1000
+    ThreadColor {
+        block: BLOCK,
+        ansi: ANSI_PRP,
+    },
+    // 0b1001
+    ThreadColor {
+        block: BLOCK,
+        ansi: 204,
+    },
+    // 0b1010
+    ThreadColor {
+        block: BLOCK,
+        ansi: 106,
+    },
+    // 0b1011
+    ThreadColor {
+        block: BLOCK,
+        ansi: 105,
+    },
+    // 0b1100
+    ThreadColor {
+        block: BLOCK,
+        ansi: 57,
+    },
+    // 0b1101
+    ThreadColor {
+        block: BLOCK,
+        ansi: 89,
+    },
+    // 0b1110
+    ThreadColor {
+        block: BLOCK,
+        ansi: 60,
+    },
+    // 0b1111
+    ThreadColor {
+        block: BLOCK,
+        ansi: 231,
+    },
 ];
 ```
 
-These colors are simply an ansi escape sequence of an 8-bit color value. We use the box drawing full block character to render the color.
-
-```rust
-pub const ANSI_RED: &str = "\x1b[38;5;1m█\x1b[0m";
-```
-
-I thought this color style would be more compatible with various terminals but will probably change it to full 24-bit color codes for better mixing of thread colors. However, for now the colors mix fine. This then produces images that make it easy to see where threads have gone. Or, if you animate the maze solvers, you will see in real time where every solver travels.
+I thought this color style would be more compatible with various terminals but will probably change it to a full RGB scheme color codes for better mixing of thread colors. However, for now the colors mix fine. This then produces images that make it easy to see where threads have gone. Or, if you animate the maze solvers, you will see in real time where every solver travels.
 
 ![solver-loop](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/solver-loop.gif)
 
@@ -157,27 +210,49 @@ If a builder is progressing through its algorithm, but needs the ability to back
 A builder algorithm can then use this instruction to return to the necessary square to continue backtracking. Here is the table we use to achieve this.
 
 ```rust
+pub const MARKERS_MASK: BacktrackMarker = 0b1111_0000;
 pub const FROM_NORTH: BacktrackMarker = 0b0001_0000;
 pub const FROM_EAST: BacktrackMarker = 0b0010_0000;
 pub const FROM_SOUTH: BacktrackMarker = 0b0011_0000;
 pub const FROM_WEST: BacktrackMarker = 0b0100_0000;
-pub static BACKTRACKING_SYMBOLS: [&str; 5] = [
-    " ",                                 // I came from the orgin.
-    "\x1b[38;5;15m\x1b[48;5;1m↑\x1b[0m", // I came from the north.
-    "\x1b[38;5;15m\x1b[48;5;2m→\x1b[0m", // I came from the east.
-    "\x1b[38;5;15m\x1b[48;5;3m↓\x1b[0m", // I came from the south.
-    "\x1b[38;5;15m\x1b[48;5;4m←\x1b[0m", // I came from the west.
+pub static BACKTRACKING_SYMBOLS: [BacktrackSymbol; 5] = [
+    BacktrackSymbol {
+        // Origin
+        arrow: ' ',
+        ansi: 0,
+    },
+    BacktrackSymbol {
+        // From North
+        arrow: '↑',
+        ansi: 1,
+    },
+    BacktrackSymbol {
+        // From East
+        arrow: '→',
+        ansi: 2,
+    },
+    BacktrackSymbol {
+        // From South
+        arrow: '↓',
+        ansi: 3,
+    },
+    BacktrackSymbol {
+        // From West
+        arrow: '←',
+        ansi: 4,
+    },
 ];
 pub const BACKTRACKING_POINTS: [maze::Point; 5] = [
-    maze::Point { row: 0, col: 0 },  // I came from the origin.
-    maze::Point { row: -2, col: 0 }, // I came from the north.
-    maze::Point { row: 0, col: 2 },  // I came from the east.
-    maze::Point { row: 2, col: 0 },  // I came from the south.
-    maze::Point { row: 0, col: -2 }, // I came from the west.
+    maze::Point { row: 0, col: 0 },
+    maze::Point { row: -2, col: 0 },
+    maze::Point { row: 0, col: 2 },
+    maze::Point { row: 2, col: 0 },
+    maze::Point { row: 0, col: -2 },
 ];
+
 ```
 
-Having the `Point` type use signed integers, allows me to invariantly add two fields of a backtracking point to the current point without worrying about cases or directions.
+Having the `Point` type use signed integers, allows me to invariantly add two fields of a backtracking point to the current point without worrying about cases or directions. However, I understand the integer type mismatches and casts throughout this repo might not be ideal.
 
 ```rust
 let next = maze::Point {row: cur.row + p.row, col: cur.col + p.col};
