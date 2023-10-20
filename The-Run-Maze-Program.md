@@ -66,7 +66,7 @@ cargo run --release --bin run_maze -- -h
 
 ## Settings Detailed
 
-For the full list of settings see the [Detailed-Settings](Detailed-Settings.md) page.
+For the full list of settings see the [Detailed-Settings](https://github.com/agl-alexglopez/maze-tui/wiki/Detailed-Settings) page.
 
 ### Row and Column
 

@@ -53,6 +53,8 @@ cargo run --release --bin measure -- -h
 
 ## Settings Detailed
 
+For the full list of settings see the [Detailed-Settings](https://github.com/agl-alexglopez/maze-tui/wiki/Detailed-Settings) page.
+
 ### Row and Column
 
 ![dimensions](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/dimension-showcase.png)
