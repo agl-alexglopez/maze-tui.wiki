@@ -34,6 +34,30 @@ The `corners` game places each thread in a corner of the maze and they all race 
 
 ![corners-demo](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/corners-demo.gif)
 
+## Measurements
+
+If you happen to choose the `distance` or `runs` solvers you will be greeted with a slightly different process. The measurement programs solve mazes based on some criteria we want measured. We can make a heat map of the distance from a single point or measure the bias of straight paths, for example. This section may grow in the future but these types of programs are helpful for understanding the features of the mazes.
+
+### Distance
+
+This is a basic concept that can reveal great details about mazes that are hard for use to notice just by looking them over. Starting from the center, every cell is simple coded with an intensity corresponding to the distance from the center. Lighter colors mean a path cell is closer to the center while darker colors are further from the center. You can choose to view the image as a static complete image all at once or animate the coloring process. I randomize the color you may see between red, green, and blue. There is no deeper significance to the color channel choice.
+
+![measure-distance-static](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/measure-distance-static.png)
+
+The animated version is basically a visual representation of a breadth first search with coloring parameters added in.
+
+![measure-distance-animated](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/measure-distance-animated.gif)
+
+### Run Length
+
+This measurement will tell you the bias for straight passages that a maze has. Relative to the center of the maze you will see the bias for straight passages illustrated with a color heat map. For example, compare the tendency for long passages in a algorithm like the recursive backtracker when compared to the short dead ends in one like prim.
+
+![measure-runs-static](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/measure-runs-static.png)
+
+The animated version illustrates the process of finding the runs from a breadth first search perspective.
+
+![measure-runs-animated](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/measure-runs-animated.gif)
+
 ## Wall Flag
 
 The `-w` flag determines the lines used to draw the maze. The walls are an interesting problem in this project and the way I chose to address walls has allowed me to easily implement both wall adder and path carver algorithms, which I am happy with. Unfortunately, Windows Terminal running WSL2 cannot perfectly connect the horizontal Unicode wall lines, but the result still looks good. MacOS and Linux distributions like PopOS draw everything perfectly and smoothly. You can try all the wall styles out to see which you like the most.
