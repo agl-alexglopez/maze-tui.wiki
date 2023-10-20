@@ -50,7 +50,7 @@ There is much happening in these bits, so let's break down the important allotme
 
 ## Walls
 
-Thinking of a good scheme for the walls was a great challenge. By serendipity, however, there is a great scheme for building walls to a maze that only needs four bits thanks to Unicode Box Drawing characters. These are usually used to create nice boxes around text and tables in command line applications, but they are **perfect** for building beautiful lines for walls in a maze.  
+Thinking of a good scheme for the walls was a great challenge. By serendipity, however, there is a great scheme for building walls to a maze that only needs four bits thanks to Unicode Box Drawing characters. These are usually used to create nice boxes around text and tables in command line applications, but they are **perfect** for building beautiful lines for walls in a maze.
 
 The approach I took to building maze walls is as follows.
 
@@ -91,7 +91,7 @@ pub static WALL_STYLES: [&str; 96] = [
 
 As you can see from the sharp, rounded, and bold wall designs, those arrays store the most detailed walls. There is a unique and exact wall shape to describe exactly how a wall should connect to other walls. The other styles are thrown in because they also look great even if they do not have as much detail as the original box drawing unicode characters. On terminals that appropriately render unicode box drawing characters, we can then get these beautifully connected mazes.
 
-![unicode-walls](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/unicode-walls.png)
+![unicode-walls](https://github.com/agl-alexglopez/maze-tui/blob/main/images/unicode-walls.png)
 
 ## Paint
 
@@ -194,7 +194,7 @@ pub static THREAD_COLORS: [ThreadColor; 16] = [
 
 I thought this color style would be more compatible with various terminals but will probably change it to a full RGB scheme color codes for better mixing of thread colors. However, for now the colors mix fine. This then produces images that make it easy to see where threads have gone. Or, if you animate the maze solvers, you will see in real time where every solver travels.
 
-![solver-loop](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/solver-loop.gif)
+![solver-loop](https://github.com/agl-alexglopez/maze-tui/blob/main/images/solver-loop.gif)
 
 ## Backtracking
 
@@ -260,6 +260,6 @@ let next = maze::Point {row: cur.row + p.row, col: cur.col + p.col};
 
 This pattern is used throughout the repository. Then, in addition to backtracking logically, we can visualize the exact marks a backtracking builder is using. Here is the randomized depth first search leaving color coded arrows behind as it builds.
 
-![rdfs-loop](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/rdfs-loop.gif)
+![rdfs-loop](https://github.com/agl-alexglopez/maze-tui/blob/main/images/rdfs-loop.gif)
 
 There are a few more uses of the bits that pop up, but those can be seen in the source code directly.

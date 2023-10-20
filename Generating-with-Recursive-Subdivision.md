@@ -1,4 +1,4 @@
-![fractal-loop](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/fractal-loop.gif)
+![fractal-loop](https://github.com/agl-alexglopez/maze-tui/blob/main/images/fractal-loop.gif)
 
 This algorithm technically produces fractals due to the recursive nature of the technique. It is a recursive algorithm, but I will try to describe the iterative approach. Note that I describe pushing chambers or mazes onto a stack. However, in reality the implementation only needs to push the coordinates of the corner of a chamber, its height, and its width onto a stack, not all the cells. This starts with a maze of all paths and we draw walls.
 

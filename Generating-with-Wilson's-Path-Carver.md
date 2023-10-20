@@ -1,4 +1,4 @@
-![wilson-loop](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/wilson-loop.gif)
+![wilson-loop](https://github.com/agl-alexglopez/maze-tui/blob/main/images/wilson-loop.gif)
 
 The wilson algorithms are my favorite. They are a much more visually interesting and fun to implement approach at producing perfect mazes. This algorithm, as I have implemented it goes as follows.
 

@@ -1,4 +1,4 @@
-![wilson-walls-loop](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/wilson-walls-loop.gif)
+![wilson-walls-loop](https://github.com/agl-alexglopez/maze-tui/blob/main/images/wilson-walls-loop.gif)
 
 ```txt
 pick a random wall square somewhere within perimeter boundaries.

@@ -1,4 +1,4 @@
-![kruskal-loop](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/kruskal-loop.gif)
+![kruskal-loop](https://github.com/agl-alexglopez/maze-tui/blob/main/images/kruskal-loop.gif)
 
 I lump Kruskal, Prim, and Eller together as quite similar but their visual animations are different. Kruskal reasons about the cells and walls in a maze in terms of Disjoint Sets. In fact, I was able to learn about this data structure through this algorithm. I will not go into full detail on what it is, only explain how it is used in this algorithm. The algorithm goes something like this.
 

@@ -1,4 +1,4 @@
-![grid-loop](https://github.com/agl-alexglopez/multithreading-with-mazes-in-rust/blob/main/images/grid-loop.gif)
+![grid-loop](https://github.com/agl-alexglopez/maze-tui/blob/main/images/grid-loop.gif)
 
 This algorithm is my own addition to the repository because I wanted something chaotic for the threads to race through. This algorithm is a modified recursive depth first search. It works as follows.
 
