@@ -1,4 +1,4 @@
-![rdfs-loop](https://github.com/agl-alexglopez/multithreading-with-mazes/blob/main/images/rdfs-loop.gif)
+![rdfs-loop](https://github.com/agl-alexglopez/maze-tui/blob/main/images/rdfs-loop.gif)
 
 This is the classic maze building algorithm. It works by randomly carving out valid walls into passages until it can no longer progress down its current branch. Then it takes one step back and repeats the process. More formally here is the pseudocode.
 
