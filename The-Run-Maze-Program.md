@@ -6,60 +6,13 @@ $ cargo build --release
 $ cargo run --release --bin run_maze
 ```
 
-Use flags, followed by arguments, in any order:
-
-- `-r` Rows flag. Set rows for the maze.
-	- Any number > 7. Zoom out for larger mazes!
-- `-c` Columns flag. Set columns for the maze.
-	- Any number > 7. Zoom out for larger mazes!
-- `-b` Builder flag. Set maze building algorithm.
-	- `rdfs` - Randomized Depth First Search.
-	- `kruskal` - Randomized Kruskal's algorithm.
-	- `prim` - Randomized Prim's algorithm.
-	- `eller` - Randomized Eller's algorithm.
-	- `wilson` - Loop-Erased Random Path Carver.
-	- `wilson-walls` - Loop-Erased Random Wall Adder.
-	- `fractal` - Randomized recursive subdivision.
-	- `grid` - A random grid pattern.
-	- `arena` - Open floor with no walls.
-- `-m` Modification flag. Add shortcuts to the maze.
-	- `cross` - Add crossroads through the center.
-	- `x` - Add an x of crossing paths through center.
-- `-s` Solver flag. Set maze solving algorithm.
-	- `dfs-hunt` - Depth First Search
-	- `dfs-gather` - Depth First Search
-	- `dfs-corners` - Depth First Search
-	- `floodfs-hunt` - Depth First Search
-	- `floodfs-gather` - Depth First Search
-	- `floodfs-corners` - Depth First Search
-	- `rdfs-hunt` - Randomized Depth First Search
-	- `rdfs-gather` - Randomized Depth First Search
-	- `rdfs-corners` - Randomized Depth First Search
-	- `bfs-hunt` - Breadth First Search
-	- `bfs-gather` - Breadth First Search
-	- `bfs-corners` - Breadth First Search
-- `-w` Wall flag. Set the line style for the maze.
-	- `sharp` - The default straight lines.
-	- `round` - Rounded corners.
-	- `doubles` - Sharp double lines.
-	- `bold` - Thicker straight lines.
-	- `contrast` - Full block width and height walls.
-	- `spikes` - Connected lines with spikes.
-- `-sa` Solver Animation flag. Watch the maze solution.
-	- Any number 1-7. Speed increases with number.
-- `-ba` Builder Animation flag. Watch the maze build.
-	- Any number 1-7. Speed increases with number.
-- `-h` Help flag. Make this prompt appear.
-
-If any flags are omitted, defaults are used.
-
 Examples:
 
 ```zsh
 cargo run --release --bin run_maze
 cargo run --release --bin run_maze -- -r 51 -c 111 -b rdfs -s bfs-hunt
 cargo run --release --bin run_maze -- -c 111 -s bfs-gather
-cargo run --release --bin run_maze -- -s bfs-corners -d round -b fractal
+cargo run --release --bin run_maze -- -s bfs-corners -w round -b fractal
 cargo run --release --bin run_maze -- -s dfs-hunt -ba 4 -sa 5 -b wilson-walls -m x
 cargo run --release --bin run_maze -- -h
 ```
