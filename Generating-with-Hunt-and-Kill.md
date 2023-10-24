@@ -1,3 +1,5 @@
+![hunt-kill-loop](https://github.com/agl-alexglopez/maze-tui/blob/main/images/hunt-kill-loop.gif)
+
 The hunt and kill algorithm does not seem that interesting when first encountering it. It seems so much like a standard recursive backtracking algorithm that it is tempting to leave it out of a maze algorithm collection. However, there are some interesting details that make this algorithm worth inclusion in the set. First, it is efficient. We do not need any auxiliary storage to complete the building process. In fact, even though this algorithm behaves like a recursive backtracker in appearance, we actually don't need to remember any steps for backtracking. This is a straigtforward path carver that is also very fast.
 
 There are two phases: hunt and kill. While "killing," we are carving paths into the maze. While "hunting" we are searching for an un-built cell adjacent to a built cell so that we can form a path between the two. If we remember the last row with an un-built cell we can speed things up, instead of scanning the entire maze to search for a new start. 
