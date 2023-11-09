@@ -87,7 +87,7 @@ As you can see from the sharp, rounded, and bold wall designs, those arrays stor
 Another notable use of bits is how we visualize the multithreaded solvers. In the TUI application I need the ability to record the history of every algorithm that acts on the mazes including the solving algorithms. To make this easier I chose an encoding for the solving threads that utilizes color theory and the bits of a maze square.
 
 - Each of the 4 solver threads is given a unique color.
-- This color is left as a stamp on any square the solver passes in the form of turning on one of 4 bits.
+- This color is left as a stamp on any square the solver passes in the form of turning some combination of the lowest order 24 bits on to represent a 24 bit RGB color.
 - If another solver passes the same square, it will also leave its color on the square with a bitwise OR operation.
 - These colors mix to form logical colors that clearly indicate exactly where threads have travelled on the maze.
 
@@ -95,7 +95,7 @@ To choose these colors I looked to color theory. A tetradic color scheme is one 
 
 ![tetrad](https://github.com/agl-alexglopez/maze-tui/blob/main/images/tetrad.png)
 
-The challenge with this approach is that I must choose 4 colors such that they do not have any overlapping bits among the 24 bit representations. This is because some solver algorithms use backtracking leading to not only stamping squares with their colors, but also removing their color as they backtrack. This backtracking operation cannot affect the information left by other threads regarding their color representation. In other words, if we have the following square in our maze, `let square = COLOR_1 | COLOR_2 | COLOR_3`, then if thread one backtracks, the following statement must remain true, `(square & !COLOR_1) == COLOR_2 | COLOR_3`. Finding these four colors was a challenge that I did not know how to approach until I got help from [StackOverflow](https://stackoverflow.com/questions/77441620/how-do-i-find-4-complementary-24bit-rgb-colors-with-no-overlapping-bits). The trickiest part was maintaining the tetradic property so that the colors would always be distinguishable from one another. While a perfect tetrad is not required it is a good starting point to ensure distinguishable colors.
+The challenge with this approach is that I must choose 4 colors such that they do not have any overlapping bits among the 24 bit representations. This is because some solver algorithms use backtracking leading to not only stamping squares with their colors, but also removing their color as they backtrack. This backtracking operation cannot affect the information left by other threads regarding their color representation. In other words, if we have the following square in our maze, `let square = COLOR_1 | COLOR_2 | COLOR_3`, then if thread one backtracks, the following statement must remain true, `(square & !COLOR_1) == COLOR_2 | COLOR_3`. Finding these four colors was a challenge that I was having trouble with until I got help from [StackOverflow](https://stackoverflow.com/questions/77441620/how-do-i-find-4-complementary-24bit-rgb-colors-with-no-overlapping-bits). The trickiest part was maintaining the tetradic property so that the colors would always be distinguishable from one another. While a perfect tetrad is not required it is a good starting point to ensure distinguishable colors.
 
 ```rust
 pub const THREAD_MASK: ThreadPaint = 0xFFFFFF;
