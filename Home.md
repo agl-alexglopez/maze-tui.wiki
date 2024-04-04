@@ -5,7 +5,5 @@ Recently I have also converted the project to a Terminal User Interface with the
 Currently, this project contains the following programs with corresponding wiki page you can read more about. The [Detailed Settings](https://github.com/agl-alexglopez/maze-tui/wiki/Detailed-Settings) page will walk you through what the TUI settings are all about and how you can tweak the output to your liking.
 
 - `run_tui`- This is the main program of the repository. It's a responsive terminal user interface that contains most of the information you can find in this wiki. Use it to see for yourself!
-- `run_maze`- This program provides fine-grained controls over maze building and solving algorithms with rapid output to the command line. Feel free to use it but its primary purpose is debugging and trying new ideas.
-- `demo`- This program showcases infinite random permutations of maze building, solving, and measuring in quick succession. It was an early prototype as well.
 
 In this wiki you will also find a dedicated page to each maze generating algorithm with a corresponding animation illustration.
